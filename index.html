@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Отзыв — План дня</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --green:#1D9E75;
+  --green2:#5DCAA5;
+  --blue:#2E75B6;
+  --bg:#09090f;
+  --surface:rgba(255,255,255,.05);
+  --border:rgba(255,255,255,.09);
+  --text:rgba(255,255,255,.9);
+  --text2:rgba(255,255,255,.5);
+  --text3:rgba(255,255,255,.28);
+  --r:14px;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;}
+
+body{
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(29,158,117,.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 60%, rgba(46,117,182,.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 95%, rgba(100,60,160,.14) 0%, transparent 50%),
+    #09090f;
+  min-height:100vh;
+}
+
+/* ── Orbs ────────────────────────────────────────────────────── */
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+.orb1{width:500px;height:500px;top:-150px;left:-150px;background:radial-gradient(circle,rgba(29,158,117,.2) 0%,transparent 70%);animation:drift1 12s ease-in-out infinite alternate;}
+.orb2{width:400px;height:400px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(46,117,182,.18) 0%,transparent 70%);animation:drift2 14s ease-in-out infinite alternate;}
+@keyframes drift1{to{transform:translate(40px,50px);}}
+@keyframes drift2{to{transform:translate(-30px,-40px);}}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+.page{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:48px 20px 80px;}
+
+/* ── Header ──────────────────────────────────────────────────── */
+.header{text-align:center;margin-bottom:48px;animation:fadeUp .8s ease both;}
+.logo-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(29,158,117,.12);border:0.5px solid rgba(29,158,117,.3);
+  border-radius:20px;padding:6px 14px;margin-bottom:20px;
+  font-size:12px;font-weight:600;color:var(--green2);letter-spacing:.3px;
+}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(.8);}}
+h1{font-size:clamp(28px,6vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:12px;}
+h1 span{background:linear-gradient(90deg,var(--green),var(--green2),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-sub{font-size:15px;color:var(--text2);line-height:1.6;max-width:420px;margin:0 auto;}
+
+/* ── Progress ────────────────────────────────────────────────── */
+.progress-wrap{margin-bottom:32px;animation:fadeUp .8s .1s ease both;}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.progress-pct{font-size:13px;font-weight:700;color:var(--green);}
+.progress-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:2px;transition:width .5s cubic-bezier(.22,1,.36,1);}
+
+/* ── Section ─────────────────────────────────────────────────── */
+.section{
+  background:rgba(255,255,255,.04);
+  border:0.5px solid rgba(255,255,255,.09);
+  border-radius:20px;padding:24px;margin-bottom:16px;
+  animation:fadeUp .7s ease both;
+}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.section-num{
+  width:32px;height:32px;border-radius:10px;
+  background:rgba(29,158,117,.15);border:0.5px solid rgba(29,158,117,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:var(--green);flex-shrink:0;
+}
+.section-title{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.3px;}
+.section-desc{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* ── Field ───────────────────────────────────────────────────── */
+.field{margin-bottom:16px;}
+.field:last-child{margin-bottom:0;}
+.field-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:block;}
+.field-sublabel{font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:400;text-transform:none;letter-spacing:0;}
+
+input[type=text],input[type=number],input[type=email],textarea,select{
+  width:100%;background:rgba(255,255,255,.05);
+  border:0.5px solid rgba(255,255,255,.12);
+  border-radius:11px;padding:12px 14px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s;
+  appearance:none;-webkit-appearance:none;
+}
+input[type=text]:focus,input[type=number]:focus,input[type=email]:focus,textarea:focus,select:focus{
+  border-color:rgba(29,158,117,.5);
+}
+input::placeholder,textarea::placeholder{color:var(--text3);}
+textarea{resize:vertical;min-height:80px;line-height:1.55;}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,.3)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+  padding-right:36px;cursor:pointer;
+}
+select option{background:#1a1a2a;color:#fff;}
+
+/* ── Stars ───────────────────────────────────────────────────── */
+.stars{display:flex;gap:6px;}
+.star{width:36px;height:36px;border-radius:10px;border:0.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;user-select:none;}
+.star:hover,.star.active{background:rgba(241,196,15,.15);border-color:rgba(241,196,15,.4);transform:scale(1.08);}
+.star.active{color:#F1C40F;}
+
+/* ── Chips ───────────────────────────────────────────────────── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:500;
+  border:0.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  color:var(--text2);cursor:pointer;transition:all .2s;user-select:none;}
+.chip:hover{border-color:rgba(255,255,255,.2);color:var(--text);}
+.chip.active{background:rgba(29,158,117,.15);border-color:rgba(29,158,117,.45);color:#fff;}
+
+/* ── Scale ───────────────────────────────────────────────────── */
+.scale{display:flex;gap:5px;}
+.scale-btn{flex:1;height:36px;border-radius:9px;border:0.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  color:var(--text3);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.scale-btn:hover{border-color:rgba(255,255,255,.2);color:var(--text);}
+.scale-btn.active{background:rgba(29,158,117,.18);border-color:rgba(29,158,117,.5);color:var(--green);}
+.scale-labels{display:flex;justify-content:space-between;margin-top:6px;}
+.scale-lbl{font-size:10px;color:var(--text3);}
+
+/* ── Divider ─────────────────────────────────────────────────── */
+.divider{height:0.5px;background:rgba(255,255,255,.07);margin:20px 0;}
+
+/* ── Submit ──────────────────────────────────────────────────── */
+.submit-wrap{margin-top:24px;animation:fadeUp .7s .3s ease both;}
+.btn-submit{
+  width:100%;padding:16px;border-radius:16px;border:none;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  color:#fff;font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;
+  letter-spacing:-.3px;cursor:pointer;transition:opacity .2s,transform .15s;
+  position:relative;overflow:hidden;
+}
+.btn-submit::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 50%);border-radius:inherit;}
+.btn-submit:hover{opacity:.92;}
+.btn-submit:active{transform:scale(.98);}
+.btn-submit:disabled{opacity:.4;cursor:default;}
+.submit-note{text-align:center;font-size:11px;color:var(--text3);margin-top:12px;}
+.submit-note a{color:var(--green2);text-decoration:none;}
+
+/* ── Success ─────────────────────────────────────────────────── */
+#success{display:none;text-align:center;padding:60px 24px;animation:fadeUp .7s ease both;}
+.success-icon{width:72px;height:72px;border-radius:50%;border:2px solid rgba(29,158,117,.5);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;}
+.success-title{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px;}
+.success-title span{background:linear-gradient(90deg,var(--green),var(--green2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.65;max-width:360px;margin:0 auto;}
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.section:nth-child(1){animation-delay:.05s;}
+.section:nth-child(2){animation-delay:.1s;}
+.section:nth-child(3){animation-delay:.15s;}
+.section:nth-child(4){animation-delay:.2s;}
+.section:nth-child(5){animation-delay:.25s;}
+.section:nth-child(6){animation-delay:.3s;}
+.section:nth-child(7){animation-delay:.35s;}
+
+/* ── Notice box ──────────────────────────────────────────────── */
+.notice{background:rgba(46,117,182,.08);border:0.5px solid rgba(46,117,182,.25);border-radius:12px;padding:12px 14px;font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;margin-bottom:20px;}
+.notice strong{color:rgba(255,255,255,.8);}
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="page">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-badge"><div class="logo-dot"></div>Бета-тестирование</div>
+    <h1>Твой отзыв о<br><span>«Плане дня»</span></h1>
+    <p class="header-sub">Займёт 5–7 минут. Каждый ответ делает приложение лучше — анонимно.</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span class="progress-label">Прогресс заполнения</span>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <form id="review-form" action="https://formspree.io/f/mbdpgbob" method="POST">
+
+    <!-- Скрытые поля для Formspree -->
+    <input type="hidden" name="_subject" value="Новый отзыв — План дня">
+    <input type="hidden" name="_replyto" id="reply-to" value="">
+
+    <!-- ЧАСТЬ 0 — О ВАС -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">0</div>
+        <div>
+          <div class="section-title">О вас</div>
+          <div class="section-desc">Анонимно — только чтобы понять аудиторию</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Ваш возраст</label>
+        <select name="age">
+          <option value="">Выбрать...</option>
+          <option>До 20 лет</option>
+          <option>20–25 лет</option>
+          <option>26–30 лет</option>
+          <option>31–35 лет</option>
+          <option>36–45 лет</option>
+          <option>Старше 45</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Основная цель в приложении</label>
+        <div class="chips" id="chips-goal">
+          <div class="chip" data-val="Похудение">🔥 Похудение</div>
+          <div class="chip" data-val="Набор мышц">💪 Набор мышц</div>
+          <div class="chip" data-val="Поддержание">⚖️ Поддержание</div>
+          <div class="chip" data-val="Интересно попробовать">🔍 Просто интересно</div>
+        </div>
+        <input type="hidden" name="goal" id="val-goal">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Уровень подготовки</label>
+        <div class="chips" id="chips-level">
+          <div class="chip" data-val="Новичок">🌱 Новичок</div>
+          <div class="chip" data-val="Средний">💪 Средний</div>
+          <div class="chip" data-val="Продвинутый">🏆 Продвинутый</div>
+        </div>
+        <input type="hidden" name="level" id="val-level">
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 1 — ОНБОРДИНГ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div>
+          <div class="section-title">Настройка профиля</div>
+          <div class="section-desc">Первый запуск — вопросы при настройке</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Насколько понятными были вопросы при настройке?</label>
+        <div class="scale" id="scale-onboard">
+          <button type="button" class="scale-btn" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-val="5">5</button>
+        </div>
+        <div class="scale-labels"><span class="scale-lbl">Совсем непонятно</span><span class="scale-lbl">Всё ясно</span></div>
+        <input type="hidden" name="onboard_clarity" id="val-onboard">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Какой вопрос вызвал затруднение?</label>
+        <textarea name="onboard_hard" placeholder="Опишите, что было непонятно или смутило..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Чего не хватило в анкете?</label>
+        <textarea name="onboard_missing" placeholder="Что важно, но не спросили? Например: хронические заболевания, уровень стресса, режим сна..."></textarea>
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 2 — ТРЕНИРОВКИ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div>
+          <div class="section-title">План тренировок</div>
+          <div class="section-desc">Соответствие, структура, понятность</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Оцените план тренировок в целом</label>
+        <div class="stars" id="stars-train">
+          <div class="star" data-val="1">⭐</div>
+          <div class="star" data-val="2">⭐</div>
+          <div class="star" data-val="3">⭐</div>
+          <div class="star" data-val="4">⭐</div>
+          <div class="star" data-val="5">⭐</div>
+        </div>
+        <input type="hidden" name="train_rating" id="val-stars-train">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Что удивило или показалось неправильным?</label>
+        <span class="field-sublabel">Слишком много/мало повторений, странные упражнения, не учтено что-то важное...</span>
+        <textarea name="train_wrong" placeholder="Ваш комментарий..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Что бы изменили в структуре?</label>
+        <span class="field-sublabel">Порядок упражнений, количество подходов, разбивка по дням...</span>
+        <textarea name="train_structure" placeholder="Ваш комментарий..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Комментарий по разминке и заминке</label>
+        <textarea name="train_warmup" placeholder="Если есть что сказать..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Какое упражнение было непонятным?</label>
+        <textarea name="train_unclear" placeholder="Название упражнения и что именно непонятно..."></textarea>
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 3 — ПИТАНИЕ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div>
+          <div class="section-title">План питания</div>
+          <div class="section-desc">Рацион, блюда, практичность</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Оцените план питания в целом</label>
+        <div class="stars" id="stars-food">
+          <div class="star" data-val="1">⭐</div>
+          <div class="star" data-val="2">⭐</div>
+          <div class="star" data-val="3">⭐</div>
+          <div class="star" data-val="4">⭐</div>
+          <div class="star" data-val="5">⭐</div>
+        </div>
+        <input type="hidden" name="food_rating" id="val-stars-food">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Что в рационе не подходит и почему?</label>
+        <textarea name="food_wrong" placeholder="Блюда, калории, макросы..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Какие блюда или продукты стоит добавить или убрать?</label>
+        <textarea name="food_changes" placeholder="Ваши предложения..."></textarea>
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 4 — ИНТЕРФЕЙС -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div>
+          <div class="section-title">Удобство и интерфейс</div>
+          <div class="section-desc">Навигация, трекеры, оформление</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Насколько удобно пользоваться приложением?</label>
+        <div class="scale" id="scale-ux">
+          <button type="button" class="scale-btn" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-val="5">5</button>
+        </div>
+        <div class="scale-labels"><span class="scale-lbl">Очень неудобно</span><span class="scale-lbl">Отлично</span></div>
+        <input type="hidden" name="ux_score" id="val-ux">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Что было трудно найти или понять в интерфейсе?</label>
+        <textarea name="ux_hard" placeholder="Что сбивало с толку..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Чего не хватает в трекерах (вода, сон)?</label>
+        <textarea name="trackers" placeholder="Ваши пожелания..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Какая тема оформления понравилась больше всего?</label>
+        <div class="chips" id="chips-theme">
+          <div class="chip" data-val="Тёмная">🌑 Тёмная</div>
+          <div class="chip" data-val="Светлая">☀️ Светлая</div>
+          <div class="chip" data-val="Мята">🌿 Мята</div>
+          <div class="chip" data-val="Закат">🌅 Закат</div>
+          <div class="chip" data-val="Уголь">🪨 Уголь</div>
+        </div>
+        <input type="hidden" name="theme" id="val-theme">
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 5 — ОШИБКИ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div>
+          <div class="section-title">Ошибки и пожелания</div>
+          <div class="section-desc">Что сломалось, чего не хватает</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Обнаруженные ошибки</label>
+        <textarea name="bugs" rows="3" placeholder="Опишите что произошло: какое действие, что случилось..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Чего не хватает в приложении?</label>
+        <textarea name="missing_features" rows="3" placeholder="Функции, информация, разделы..."></textarea>
+      </div>
+    </div>
+
+    <!-- ЧАСТЬ 6 — ОБЩЕЕ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div>
+          <div class="section-title">Общая оценка</div>
+          <div class="section-desc">Главное впечатление</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Насколько вероятно, что порекомендуете приложение?</label>
+        <div class="scale" id="scale-nps" style="gap:3px;">
+          <button type="button" class="scale-btn" data-val="0" style="font-size:11px;">0</button>
+          <button type="button" class="scale-btn" data-val="1" style="font-size:11px;">1</button>
+          <button type="button" class="scale-btn" data-val="2" style="font-size:11px;">2</button>
+          <button type="button" class="scale-btn" data-val="3" style="font-size:11px;">3</button>
+          <button type="button" class="scale-btn" data-val="4" style="font-size:11px;">4</button>
+          <button type="button" class="scale-btn" data-val="5" style="font-size:11px;">5</button>
+          <button type="button" class="scale-btn" data-val="6" style="font-size:11px;">6</button>
+          <button type="button" class="scale-btn" data-val="7" style="font-size:11px;">7</button>
+          <button type="button" class="scale-btn" data-val="8" style="font-size:11px;">8</button>
+          <button type="button" class="scale-btn" data-val="9" style="font-size:11px;">9</button>
+          <button type="button" class="scale-btn" data-val="10" style="font-size:11px;">10</button>
+        </div>
+        <div class="scale-labels"><span class="scale-lbl">Точно нет</span><span class="scale-lbl">Обязательно</span></div>
+        <input type="hidden" name="nps" id="val-nps">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Главное, что понравилось</label>
+        <textarea name="liked" placeholder="Что зацепило, что работает хорошо..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Главное, что нужно улучшить</label>
+        <textarea name="improve" placeholder="Приоритет номер один для вас..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Любые другие мысли и пожелания</label>
+        <textarea name="other" placeholder="Всё, что не вошло выше..."></textarea>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label class="field-label">Email для связи (необязательно)</label>
+        <input type="email" name="email" id="email-field" placeholder="если хотите получить ответ" oninput="document.getElementById('reply-to').value=this.value">
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <div class="notice">
+        <strong>Как это работает:</strong> после отправки ответы придут на email автора и сохранятся в таблицу. Всё анонимно — email указывается только если хотите получить обратную связь.
+      </div>
+      <button type="submit" class="btn-submit" id="btn-submit">Отправить отзыв</button>
+      <p class="submit-note">Нажимая кнопку, вы соглашаетесь на обработку данных исключительно для улучшения приложения.</p>
+    </div>
+
+  </form>
+
+  <!-- Success -->
+  <div id="success">
+    <div class="success-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M6 14.5L11 19.5L22 9" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 class="success-title">Спасибо за<br><span>честный отзыв!</span></h2>
+    <p class="success-sub">Ваши ответы уже у разработчика. Каждый комментарий влияет на следующую версию «Плана дня».</p>
+  </div>
+</div>
+
+<script>
+// ── Chips ─────────────────────────────────────────────────────
+document.querySelectorAll('.chips').forEach(group => {
+  group.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const multi = group.id === 'chips-goal'; // одиночный выбор везде кроме цели
+      if (!multi) group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.toggle('active');
+      const vals = [...group.querySelectorAll('.chip.active')].map(c => c.dataset.val).join(', ');
+      const hidden = document.getElementById('val-' + group.id.replace('chips-',''));
+      if (hidden) hidden.value = vals;
+      updateProgress();
+    });
+  });
+});
+
+// ── Stars ─────────────────────────────────────────────────────
+document.querySelectorAll('[id^=stars-]').forEach(starsEl => {
+  const stars = starsEl.querySelectorAll('.star');
+  const hiddenId = 'val-' + starsEl.id;
+  stars.forEach((star, i) => {
+    star.addEventListener('click', () => {
+      stars.forEach((s, j) => s.classList.toggle('active', j <= i));
+      document.getElementById(hiddenId).value = star.dataset.val;
+      updateProgress();
+    });
+    star.addEventListener('mouseenter', () => {
+      stars.forEach((s, j) => s.style.opacity = j <= i ? '1' : '.4');
+    });
+    starsEl.addEventListener('mouseleave', () => {
+      stars.forEach(s => s.style.opacity = '1');
+    });
+  });
+});
+
+// ── Scale ─────────────────────────────────────────────────────
+document.querySelectorAll('[id^=scale-]').forEach(scaleEl => {
+  const btns = scaleEl.querySelectorAll('.scale-btn');
+  const hiddenId = 'val-' + scaleEl.id;
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(hiddenId).value = btn.dataset.val;
+      updateProgress();
+    });
+  });
+});
+
+// ── Progress ──────────────────────────────────────────────────
+function updateProgress() {
+  const total = 8; // ключевые поля
+  let filled = 0;
+  ['val-goal','val-level','val-onboard','val-stars-train','val-stars-food','val-ux','val-nps','val-theme']
+    .forEach(id => { if (document.getElementById(id)?.value) filled++; });
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+}
+
+// ── Form submit ───────────────────────────────────────────────
+const form = document.getElementById('review-form');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Отправляем...';
+
+  try {
+    const data = new FormData(form);
+    const res = await fetch(form.action, {
+      method:'POST', body:data,
+      headers:{'Accept':'application/json'}
+    });
+    if (res.ok) {
+      form.style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+      window.scrollTo({top:0, behavior:'smooth'});
+
+      // Google Sheets (если настроен)
+      sendToGoogleSheets(Object.fromEntries(data));
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Ошибка — попробуйте снова';
+    }
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = 'Ошибка соединения';
+  }
+});
+
+// ── Google Sheets через Apps Script ──────────────────────────
+function sendToGoogleSheets(data) {
+  const SHEETS_URL = 'ВАШ_GOOGLE_APPS_SCRIPT_URL'; // вставьте URL после настройки
+  if (SHEETS_URL.includes('ВАШ')) return; // не настроен — пропускаем
+  fetch(SHEETS_URL, {
+    method:'POST',
+    mode:'no-cors',
+    body:JSON.stringify({...data, timestamp: new Date().toISOString()}),
+    headers:{'Content-Type':'application/json'}
+  }).catch(() => {});
+}
+
+// ── Textarea — auto-resize ────────────────────────────────────
+document.querySelectorAll('textarea').forEach(ta => {
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+    updateProgress();
+  });
+});
+</script>
+</body>
+</html>
